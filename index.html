@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기사 링크 보관함 | KKAMISAFE</title>
+<meta name="description" content="까미세이프 릴스에서 소개한 기사 원문을 날짜별로 모아둔 보관함">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; text-align: center; }
+  body { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+         background: #fff; color: #111; line-height: 1.55; }
+  header { padding: 44px 20px 8px; }
+  .brand { font-size: 13px; letter-spacing: .35em; font-weight: 800; }
+  .cat { display: inline-block; margin-top: 14px; background: #ffd400; color: #111;
+         font-size: 44px; line-height: 1; padding: 10px 18px; border-radius: 999px; }
+  h1 { font-size: 30px; font-weight: 900; margin-top: 16px; letter-spacing: -.02em; }
+  .sub { color: #555; font-size: 15px; margin-top: 8px; }
+  main { max-width: 560px; margin: 0 auto; padding: 24px 18px 56px; }
+  .date { font-size: 15px; font-weight: 900; margin: 34px 0 12px; }
+  .date:first-child { margin-top: 6px; }
+  .tabs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .tab { border: 2px solid #111; background: #fff; color: #111; border-radius: 999px;
+         padding: 8px 14px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .tab[aria-selected="true"] { background: #111; color: #ffd400; }
+  .card { border: 2px solid #111; border-radius: 20px; padding: 26px 22px 24px; background: #fff; }
+  .chip { display: inline-block; background: #ffd400; border-radius: 999px;
+          padding: 4px 12px; font-size: 13px; font-weight: 900; }
+  .card h2 { font-size: 21px; font-weight: 900; margin-top: 14px; letter-spacing: -.02em; word-break: keep-all; }
+  .summary { color: #444; font-size: 15px; margin-top: 10px; word-break: keep-all; }
+  .source { color: #888; font-size: 13px; margin-top: 12px; }
+  .btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+  .btn { display: inline-block; text-decoration: none; border-radius: 999px; padding: 12px 22px;
+         font-size: 15px; font-weight: 900; border: 2px solid #111; }
+  .btn.reel { background: #111; color: #ffd400; }
+  .btn.src { background: #fff; color: #111; }
+  footer { padding: 0 20px 48px; color: #555; font-size: 14px; }
+  footer .slogan { font-weight: 900; color: #111; font-size: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">KKAMISAFE</div>
+  <div class="cat" aria-hidden="true">🐈‍⬛</div>
+  <h1>기사 링크 보관함</h1>
+  <p class="sub">까미 릴스에서 소개한 기사 원문을<br>날짜별로 모아뒀어요</p>
+</header>
+<main id="archive"></main>
+<footer>
+  <p class="slogan">오늘도 까미와 함께, 안전 까먹지 않기!</p>
+  <p>@kkamisafe</p>
+</footer>
+<script>
+// ===== 데이터: 릴스 업로드 후 여기에 항목 1개 추가 (최신 날짜가 위로 오게 정렬됨) =====
+// date=게시일, sourceDate=기사 보도일/발표일 (YYYY-MM-DD)
+const ENTRIES = [
+  { date:"2026-12-26", category:"안전수첩", title:"이천시 겨울철 물류창고 합동 안전점검",
+    summary:"연면적 1만5천㎡ 이상 물류창고 화재예방 합동점검. 피난유도등·분전반·가연물 체크",
+    reelUrl:"https://www.instagram.com/reel/DhZdL8KO4PT/",
+    sourceName:"광교신문", sourceDate:"2026-12-24",
+    sourceUrl:"https://www.kgnews.net/news/articleView.html?idxno=436709" },
+  { date:"2026-12-26", category:"안전정책 브리핑", title:"청년 안전 패트롤, 소규모 사업장 지원",
+    summary:"관련 전공·현장 이력 청년을 교육해 공단 직원과 함께 투입. 직접 점검 1,000개소 추가",
+    reelUrl:"https://www.instagram.com/reel/DhZ4RtVuNaM/",
+    sourceName:"고용노동부", sourceDate:"2026-12-24",
+    sourceUrl:"https://moel.go.kr/common/downloadFile.do?file_seq=20261202888&bbs_seq=20472&bbs_id=12&file_ext=pdf" },
+  { date:"2026-12-25", category:"안전정책 브리핑", title:"안전관리자 전담 기준 300인→200인 입법예고",
+    summary:"산업안전보건법 시행령 개정안 입법예고. 기준이 낮아지면 더 작은 사업장까지 전담 안전관리자를 둬야 해요",
+    reelUrl:"https://www.instagram.com/reel/DhWu1ZnO4UU/",
+    sourceName:"고용노동부 입법예고", sourceDate:"2026-12-24",
+    sourceUrl:"https://moel.go.kr/common/downloadFile.do?file_seq=20261202776&bbs_seq=20261201226&bbs_id=18&file_ext=pdf" },
+  { date:"2026-12-24", category:"안전정책 브리핑", title:"안전 신고하면 최대 500만원",
+    summary:"안전일터 포상금 신설. 산재 은폐·작업중지 명령 위반 신고 건당 500만원, 2027.01.28 시행",
+    reelUrl:"https://www.instagram.com/reel/DhTBZ5fAiZT/",
+    sourceName:"서울경제", sourceDate:"2026-12-23",
+    sourceUrl:"https://www.sedaily.com/article/20130217",
+    extraLabel:"신고 링크", extraUrl:"https://labor.moel.go.kr" },
+  { date:"2026-12-24", category:"현장 우수사례", title:"서울시 건설현장 동영상 기록관리 우수사례 12곳 선정",
+    summary:"최우수 공공 동부간선 지하화·민간 흑석9구역. 2027년부터 디지털트윈·AI 영상분석 도입 추진",
+    reelUrl:"https://www.instagram.com/reel/DhVWBTuzY0X/",
+    sourceName:"이투데이", sourceDate:"2026-12-23",
+    sourceUrl:"https://www.etoday.co.kr/news/view/2664232?trc=sub_list_news" },
+];
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = d => { const [y,m,dd] = d.split("-"); return `${y}.${m}.${dd}`; };
+
+function card(e) {
+  const btns = [
+    e.reelUrl ? `<a class="btn reel" href="${esc(e.reelUrl)}" target="_blank" rel="noopener">릴스 보기</a>` : "",
+    e.sourceUrl ? `<a class="btn src" href="${esc(e.sourceUrl)}" target="_blank" rel="noopener">원문 링크</a>` : "",
+    e.extraUrl ? `<a class="btn src" href="${esc(e.extraUrl)}" target="_blank" rel="noopener">${esc(e.extraLabel || "관련 링크")}</a>` : "",
+  ].join("");
+  return `<article class="card">
+    <span class="chip">${esc(e.category)}</span>
+    <h2>${esc(e.title)}</h2>
+    <p class="summary">${esc(e.summary)}</p>
+    <p class="source">출처 ${esc(e.sourceName)} · ${fmt(e.sourceDate)}</p>
+    <div class="btns">${btns}</div>
+  </article>`;
+}
+
+const byDate = new Map();
+for (const e of [...ENTRIES].sort((a,b) => b.date.localeCompare(a.date))) {
+  if (!byDate.has(e.date)) byDate.set(e.date, []);
+  byDate.get(e.date).push(e);
+}
+
+document.getElementById("archive").innerHTML = [...byDate.entries()].map(([date, items], di) => {
+  if (items.length === 1) return `<section><h3 class="date">${fmt(date)}</h3>${card(items[0])}</section>`;
+  const tabs = items.map((e,i) =>
+    `<button class="tab" role="tab" aria-selected="${i===0}" data-g="${di}" data-i="${i}">${esc(e.category)}</button>`).join("");
+  const panels = items.map((e,i) =>
+    `<div role="tabpanel" data-panel="${di}-${i}" ${i===0 ? "" : "hidden"}>${card(e)}</div>`).join("");
+  return `<section><h3 class="date">${fmt(date)}</h3><div class="tabs" role="tablist">${tabs}</div>${panels}</section>`;
+}).join("");
+
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  const g = t.dataset.g, i = t.dataset.i;
+  document.querySelectorAll(`.tab[data-g="${g}"]`).forEach(x => x.setAttribute("aria-selected", x === t));
+  document.querySelectorAll(`[data-panel^="${g}-"]`).forEach(p => p.hidden = p.dataset.panel !== `${g}-${i}`);
+}));
+</script>
+</body>
+</html>
